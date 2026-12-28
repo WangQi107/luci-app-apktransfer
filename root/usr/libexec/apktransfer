@@ -1,0 +1,45 @@
+#!/bin/sh
+
+UPLOAD_DIR=/tmp/upload
+ACTION=${1:-}
+NAME=${2:-}
+
+valid_name() {
+	case "$1" in
+		''|*[!A-Za-z0-9_.+~-]*|*..*) return 1 ;;
+		*.[aA][pP][kK]) return 0 ;;
+		*) return 1 ;;
+	esac
+}
+
+case "$ACTION" in
+	list)
+	mkdir -p "$UPLOAD_DIR" || exit 1
+	for file in "$UPLOAD_DIR"/*.apk; do
+		[ -f "$file" ] || continue
+		base=${file##*/}
+		valid_name "$base" || continue
+		meta=$(stat -c '%Y %a %s' "$file" 2>/dev/null) || continue
+		set -- $meta
+		printf '%s\t%s\t%s\t%s\n' "$base" "$1" "$2" "$3"
+	done
+	;;
+
+	remove)
+	valid_name "$NAME" || { echo 'Invalid APK filename' >&2; exit 2; }
+	[ -f "$UPLOAD_DIR/$NAME" ] || { echo 'APK file not found' >&2; exit 3; }
+	rm -f "$UPLOAD_DIR/$NAME"
+	;;
+
+	install)
+	valid_name "$NAME" || { echo 'Invalid APK filename' >&2; exit 2; }
+	[ -f "$UPLOAD_DIR/$NAME" ] || { echo 'APK file not found' >&2; exit 3; }
+	shift 2
+	apk add --allow-untrusted "$@" "$UPLOAD_DIR/$NAME"
+	;;
+
+	*)
+	echo 'Usage: apktransfer {list|remove NAME.apk|install NAME.apk}' >&2
+	exit 2
+	;;
+esac
