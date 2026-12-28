@@ -1,0 +1,28 @@
+{
+	"luci-app-apktransfer": {
+		"description": "上传、安装和删除本地 APK 包",
+		"read": {
+			"cgi-io": [ "download" ],
+			"file": {
+				"/usr/libexec/apktransfer *": [ "exec" ],
+				"/tmp/upload": [ "list" ],
+				"/tmp/upload/*": [ "read" ]
+			},
+			"ubus": {
+				"file": [ "exec", "list", "read", "stat" ]
+			},
+			"uci": [ "apktransfer" ]
+		},
+		"write": {
+			"cgi-io": [ "upload" ],
+			"file": {
+				"/usr/libexec/apktransfer *": [ "exec" ],
+				"/tmp/upload/*": [ "write", "remove" ]
+			},
+			"ubus": {
+				"file": [ "exec", "write", "remove" ]
+			},
+			"uci": [ "apktransfer" ]
+		}
+	}
+}
