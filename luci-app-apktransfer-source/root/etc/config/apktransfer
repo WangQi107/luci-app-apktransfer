@@ -1,2 +1,0 @@
-config upload 'main'
-	option directory '/tmp/upload'
